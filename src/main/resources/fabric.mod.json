@@ -1,0 +1,20 @@
+{
+	"schemaVersion": 1,
+	"id": "pvpai",
+	"version": "${version}",
+	"name": "PvP AI",
+	"description": "PvP AI mob, skin picker, profile-driven combat behavior",
+	"authors": ["MrssRECE"],
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["com.mrssrece.pvpai.PvpAiMod"],
+		"client": ["com.mrssrece.pvpai.client.PvpAiClient"]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"fabric-api": "*",
+		"minecraft": "~26.4",
+		"java": ">=25"
+	}
+}
