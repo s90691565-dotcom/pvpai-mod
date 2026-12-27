@@ -1,6 +1,5 @@
 package com.mrssrece.pvpai.client;
 
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -41,18 +40,6 @@ public class SkinScreen extends Screen {
 				.bounds(this.width / 2 - 50, this.height - 52, 100, 20).build());
 		this.addRenderableWidget(Button.builder(Component.literal("关闭"), b -> this.onClose())
 				.bounds(this.width / 2 - 50, this.height - 28, 100, 20).build());
-	}
-
-	@Override
-	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-		super.render(graphics, mouseX, mouseY, partialTick);
-		graphics.drawCenteredString(this.font, this.title, this.width / 2, 16, 0xFFFFFF);
-		graphics.drawCenteredString(this.font,
-				Component.literal("皮肤来源: config/pvpai_skins 或相册 Pictures / DCIM / Download (64x64 PNG)"),
-				this.width / 2, 32, 0xA0A0A0);
-		if (this.children().isEmpty()) {
-			graphics.drawCenteredString(this.font, Component.literal("没扫到皮肤"), this.width / 2, this.height / 2, 0xFF8080);
-		}
 	}
 
 	@Override

@@ -4,8 +4,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mrssrece.pvpai.PvpAiMod;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -21,7 +20,7 @@ import java.util.stream.Stream;
 /** 皮肤来源：config/pvpai_skins 与手机相册（64x64 / 128x128 PNG）。 */
 public final class SkinManager {
 	private static final Map<String, Path> FILES = new LinkedHashMap<>();
-	private static final Map<String, ResourceLocation> LOADED = new HashMap<>();
+	private static final Map<String, Identifier> LOADED = new HashMap<>();
 	private static String current = "steve";
 
 	private SkinManager() {
@@ -84,11 +83,11 @@ public final class SkinManager {
 		}
 	}
 
-	public static ResourceLocation textureFor(String name) {
+	public static Identifier textureFor(String name) {
 		if (name == null || name.isEmpty() || name.equals("steve")) {
 			return steve();
 		}
-		ResourceLocation cached = LOADED.get(name);
+		Identifier cached = LOADED.get(name);
 		if (cached != null) {
 			return cached;
 		}
@@ -105,10 +104,9 @@ public final class SkinManager {
 		if (file == null) {
 			return steve();
 		}
-		try (InputStream in = Files.newInputStream(file)) {
-			NativeImage image = NativeImage.read(in);
-			ResourceLocation id = PvpAiMod.id("skins/" + name.toLowerCase().replaceAll("[^a-z0-9_-]", "_"));
-			Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(image));
+		try {
+			Identifier id = PvpAiMod.id("skins/" + name.toLowerCase().replaceAll("[^a-z0-9_-]", "_"));
+			Minecraft.getInstance().getTextureManager().registerProvider(id, new FileTextureProvider(file));
 			LOADED.put(name, id);
 			return id;
 		} catch (Exception e) {
@@ -117,7 +115,7 @@ public final class SkinManager {
 		}
 	}
 
-	private static ResourceLocation steve() {
-		return ResourceLocation.parse("minecraft:textures/entity/player/wide/steve.png");
+	private static Identifier steve() {
+		return Identifier.parse("minecraft:textures/entity/player/wide/steve.png");
 	}
 }

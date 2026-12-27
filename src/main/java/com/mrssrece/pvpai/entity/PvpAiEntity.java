@@ -2,7 +2,6 @@ package com.mrssrece.pvpai.entity;
 
 import com.mrssrece.pvpai.Profile;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
@@ -213,7 +212,7 @@ public class PvpAiEntity extends PathfinderMob {
 				this.getNavigation().stop();
 
 				if (left == SPIN_TOTAL / 2 && this.attackCooldown <= 0) {
-					this.swing(InteractionHand.MAIN_HAND);
+					this.swingForAttack(InteractionHand.MAIN_HAND);
 					this.hurtTarget(target);
 					this.attackCooldown = 4;
 				}
@@ -267,14 +266,14 @@ public class PvpAiEntity extends PathfinderMob {
 		this.setYRot(yaw);
 		this.setYHeadRot(yaw);
 		this.yBodyRot = yaw;
-		this.setXRot(Mth.clamp(pitch, -80.0F, 80.0F));
+		this.setXRot(Math.max(-80.0F, Math.min(80.0F, pitch)));
 	}
 
 	private void strike(LivingEntity target, boolean jumpHit) {
 		if (jumpHit) {
 			this.jumpLike();
 		}
-		this.swing(InteractionHand.MAIN_HAND);
+		this.swingForAttack(InteractionHand.MAIN_HAND);
 		this.hurtTarget(target);
 	}
 
@@ -287,7 +286,8 @@ public class PvpAiEntity extends PathfinderMob {
 	private void jumpLike() {
 		if (this.onGround()) {
 			this.setDeltaMovement(this.getDeltaMovement().x, 0.42D, this.getDeltaMovement().z);
-			this.hasImpulse = true;
+			this.needsSync = true;
+			this.syncVelocity = true;
 		}
 	}
 
