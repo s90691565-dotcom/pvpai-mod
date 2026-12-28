@@ -4,6 +4,7 @@ import com.mrssrece.pvpai.entity.PvpAiEntity;
 import com.mrssrece.pvpai.item.AiSpawnerItem;
 import com.mrssrece.pvpai.item.SkinChangeItem;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -12,7 +13,9 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -49,10 +52,24 @@ public class PvpAiMod implements ModInitializer {
 		return new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id(path)));
 	}
 
+	private static ResourceKey<CreativeModeTab> tab(String vanillaPath) {
+		return ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace(vanillaPath));
+	}
+
 	@Override
 	public void onInitialize() {
 		FabricDefaultAttributeRegistry.register(AI, PvpAiEntity.createAttributes());
 		Profile.get();
-		LOGGER.info("[PvP AI] loaded");
+
+		CreativeModeTabEvents.modifyOutputEvent(tab("spawn_eggs")).register(output -> {
+			output.accept(new ItemStack(AI_SPAWN_EGG), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+			output.accept(new ItemStack(AI_CHANGE_SKIN), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+		});
+		CreativeModeTabEvents.modifyOutputEvent(tab("tools_and_utilities")).register(output -> {
+			output.accept(new ItemStack(AI_CHANGE_SKIN), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+		});
+
+		LOGGER.info("[PvP AI] loaded, items: {}, {}", BuiltInRegistries.ITEM.getKey(AI_SPAWN_EGG),
+				BuiltInRegistries.ITEM.getKey(AI_CHANGE_SKIN));
 	}
 }
